@@ -1,1787 +1,768 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cute Lamp Portfolio</title>
-    <style>
-        :root {
-            --bg-color: #121417;
-            --lamp-matte: #e8e2d9;
-            --lamp-shade: #f5f0e6;
-            --lamp-base: #d1ccc2;
-            --glow-color: rgba(255, 214, 110, 0.3);
-            --accent-color: #d4a373;
-            --on: 0;
-            --transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-            --cream: #f8efe3;
-            --amber: #f2be72;
-            --choco: #35271f;
-            --soft-card: rgba(62, 47, 37, 0.55);
-        }
-
-        * { box-sizing: border-box; }
-
-        body {
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            background: var(--bg-color);
-            margin: 0;
-            font-family: "Inter", system-ui, -apple-system, sans-serif;
-            overflow-x: hidden;
-            transition: background var(--transition);
-            color: var(--cream);
-            position: relative;
-        }
-
-        body.modal-open {
-            overflow: hidden;
-        }
-
-        body::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 50% 40%, var(--glow-color), transparent 70%);
-            opacity: var(--on);
-            transition: opacity var(--transition);
-            pointer-events: none;
-        }
-
-        .dust-field {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 0;
-            opacity: 0;
-            transition: opacity var(--transition);
-        }
-
-        body[data-on="true"] .dust-field {
-            opacity: 1;
-        }
-
-        .dust-particle {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 227, 173, 0.38);
-            box-shadow: 0 0 8px rgba(255, 210, 140, 0.22);
-            animation: dustFloat var(--dur) ease-in-out infinite alternate;
-            animation-delay: var(--delay);
-            animation-play-state: paused;
-        }
-
-        body[data-on="true"] .dust-particle {
-            animation-play-state: running;
-        }
-
-        @keyframes dustFloat {
-            from {
-                transform: translate3d(0, 0, 0);
-                opacity: 0.35;
-            }
-            to {
-                transform: translate3d(var(--dx), var(--dy), 0);
-                opacity: 0.08;
-            }
-        }
-
-        .container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8vmin;
-            z-index: 1;
-            flex-wrap: wrap;
-            width: 100%;
-            max-width: 1200px;
-            padding: 2rem;
-            position: relative;
-        }
-
-        /* --- LAMP --- */
-        .lamp-wrapper {
-            position: relative;
-            width: 280px;
-            height: 400px;
-            display: flex;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .lamp-svg {
-            width: 100%;
-            height: 100%;
-            overflow: visible;
-        }
-
-        .lamp-shade {
-            fill: var(--lamp-shade);
-            transition: fill var(--transition);
-        }
-
-        [data-on="true"] .lamp-shade {
-            fill: #fff;
-            filter: drop-shadow(0 0 30px rgba(255, 255, 200, 0.4));
-        }
-
-        .lamp-base {
-            fill: var(--lamp-base);
-        }
-
-        .inner-glow {
-            fill: #ffdb8a;
-            opacity: 0;
-            transition: opacity var(--transition);
-            filter: blur(15px);
-        }
-
-        [data-on="true"] .inner-glow {
-            opacity: 0.6;
-        }
-
-        .cord-line {
-            stroke: #555;
-            stroke-width: 2;
-        }
-
-        .cord-bead {
-            fill: var(--accent-color);
-        }
-
-        .cord-hit {
-            cursor: pointer;
-        }
-
-        /* --- HELP HINT --- */
-        .lamp-hint {
-            position: absolute;
-            right: -48px;
-            top: 178px;
-            padding: 0.4rem 0.68rem;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 226, 177, 0.45);
-            background: rgba(74, 53, 37, 0.86);
-            color: #ffe7c0;
-            font-size: 0.8rem;
-            line-height: 1;
-            white-space: nowrap;
-            pointer-events: none;
-            opacity: 0;
-            transform: translateY(8px);
-            transition: opacity 0.25s ease, transform 0.25s ease;
-        }
-
-        .lamp-hint::before {
-            content: "";
-            position: absolute;
-            left: -6px;
-            top: 50%;
-            transform: translateY(-50%) rotate(45deg);
-            width: 10px;
-            height: 10px;
-            background: rgba(74, 53, 37, 0.86);
-            border-left: 1px solid rgba(255, 226, 177, 0.45);
-            border-bottom: 1px solid rgba(255, 226, 177, 0.45);
-        }
-
-        .lamp-hint.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* --- PORTFOLIO --- */
-        .portfolio-section {
-            width: min(760px, 100%);
-            background: linear-gradient(155deg, rgba(78, 58, 44, 0.62), rgba(45, 34, 27, 0.66));
-            border: 1px solid rgba(255, 215, 160, 0.25);
-            border-radius: 10px;
-            padding: 1.3rem;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
-            backdrop-filter: blur(5px);
-        }
-
-        .portfolio-controls {
-            display: flex;
-            justify-content: flex-end;
-            margin-bottom: 0.55rem;
-        }
-
-        .lang-switch {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.36rem;
-            padding: 0.22rem 0.34rem;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 220, 172, 0.34);
-            background: rgba(255, 244, 227, 0.08);
-        }
-
-        .lang-btn {
-            border: 0;
-            background: transparent;
-            color: #f0d6ac;
-            font-size: 0.76rem;
-            line-height: 1;
-            letter-spacing: 0;
-            padding: 0.32rem 0.52rem;
-            border-radius: 999px;
-            cursor: pointer;
-            transition: background 0.2s ease, color 0.2s ease;
-        }
-
-        .lang-btn:hover {
-            background: rgba(255, 218, 158, 0.18);
-        }
-
-        .lang-btn.is-active {
-            background: rgba(255, 218, 158, 0.28);
-            color: #fff3dd;
-        }
-
-        .lang-divider {
-            color: rgba(255, 221, 173, 0.65);
-            font-size: 0.74rem;
-        }
-
-        .portfolio-content {
-            opacity: 1;
-        }
-
-        .portfolio-section h1 {
-            margin: 0;
-            font-size: clamp(1.45rem, 2vw, 2rem);
-            line-height: 1.25;
-            color: #fff7eb;
-            letter-spacing: 0;
-        }
-
-        .tagline {
-            margin: 0.6rem 0 0.45rem;
-            color: #f2e2cd;
-            font-size: 1rem;
-            line-height: 1.45;
-        }
-
-        .intro-note {
-            margin: 0 0 1rem;
-            color: #f7e8d2;
-            font-size: 0.92rem;
-            line-height: 1.4;
-        }
-
-        .quick-links {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-        }
-
-        .quick-link {
-            display: inline-flex;
-            align-items: center;
-            padding: 0.34rem 0.68rem;
-            border-radius: 999px;
-            text-decoration: none;
-            color: #ffe3ba;
-            border: 1px solid rgba(255, 215, 160, 0.28);
-            background: rgba(255, 243, 224, 0.08);
-            font-size: 0.79rem;
-            line-height: 1;
-            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-        }
-
-        .quick-link:hover {
-            transform: translateY(-1px);
-            background: rgba(255, 214, 153, 0.2);
-            border-color: rgba(255, 229, 189, 0.62);
-        }
-
-        .project-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            margin-bottom: 0.75rem;
-        }
-
-        .project-header .section-title {
-            margin: 0;
-        }
-
-        .project-filters {
-            display: inline-flex;
-            flex-wrap: wrap;
-            gap: 0.42rem;
-        }
-
-        .filter-btn {
-            border: 1px solid rgba(255, 220, 172, 0.28);
-            background: rgba(255, 244, 229, 0.07);
-            color: #ffe2b5;
-            border-radius: 999px;
-            padding: 0.3rem 0.62rem;
-            font-size: 0.74rem;
-            line-height: 1;
-            cursor: pointer;
-            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .filter-btn:hover {
-            background: rgba(255, 213, 149, 0.2);
-            border-color: rgba(255, 228, 190, 0.65);
-            transform: translateY(-1px);
-        }
-
-        .filter-btn.is-active {
-            background: rgba(255, 213, 149, 0.28);
-            border-color: rgba(255, 232, 198, 0.78);
-            color: #fff3de;
-        }
-
-        .project-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.85rem;
-            margin-bottom: 1rem;
-            align-items: stretch;
-        }
-
-        .project-card {
-            background: var(--soft-card);
-            border: 1px solid rgba(255, 216, 164, 0.18);
-            border-radius: 8px;
-            padding: 0.85rem;
-            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-            display: flex;
-            flex-direction: column;
-            min-height: 260px;
-        }
-
-        .project-card.is-hidden {
-            display: none;
-        }
-
-        .project-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(255, 220, 171, 0.45);
-            box-shadow: 0 10px 18px rgba(0, 0, 0, 0.24);
-        }
-
-        .project-thumb {
-            height: 82px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.7rem;
-            margin-bottom: 0.7rem;
-            border: 1px solid rgba(255, 240, 210, 0.2);
-        }
-
-        .thumb-1 { background: linear-gradient(135deg, #f7c87b, #cb8d4d); }
-        .thumb-2 { background: linear-gradient(135deg, #d8b08b, #9a5f41); }
-        .thumb-3 { background: linear-gradient(135deg, #f0d8ae, #b97e4a); }
-        .thumb-4 { background: linear-gradient(135deg, #f4c78b, #7f4a33); }
-        .thumb-5 { background: linear-gradient(135deg, #f2c997, #8d5637); }
-        .thumb-6 { background: linear-gradient(135deg, #f5d9b5, #aa6d43); }
-
-        .project-card h3 {
-            margin: 0 0 0.35rem;
-            font-size: 1rem;
-            line-height: 1.3;
-            color: #fff5e9;
-            letter-spacing: 0;
-        }
-
-        .project-card p {
-            margin: 0 0 0.75rem;
-            color: #f2dec4;
-            font-size: 0.92rem;
-            line-height: 1.4;
-            min-height: 3.9em;
-        }
-
-        .project-meta {
-            display: grid;
-            gap: 0.35rem;
-            margin-bottom: 0.75rem;
-        }
-
-        .meta-row {
-            display: flex;
-            gap: 0.35rem;
-            font-size: 0.8rem;
-            color: #f3dfc1;
-            line-height: 1.32;
-        }
-
-        .meta-row strong {
-            color: #ffe8c4;
-            font-weight: 600;
-            flex-shrink: 0;
-        }
-
-        .card-actions {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-top: auto;
-        }
-
-        .mini-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0.38rem 0.72rem;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 227, 189, 0.34);
-            background: rgba(255, 241, 221, 0.08);
-            text-decoration: none;
-            color: #ffe1b2;
-            font-size: 0.8rem;
-            line-height: 1;
-            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .mini-btn:hover {
-            background: rgba(255, 206, 138, 0.25);
-            border-color: rgba(255, 230, 194, 0.7);
-            transform: translateY(-1px);
-        }
-
-        .mini-btn:focus-visible {
-            outline: 2px solid rgba(255, 226, 176, 0.85);
-            outline-offset: 2px;
-        }
-
-        .details-btn {
-            border: 1px solid rgba(255, 219, 170, 0.28);
-            background: rgba(255, 243, 224, 0.06);
-            color: #f3d4a6;
-            padding: 0.38rem 0.72rem;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            line-height: 1;
-            cursor: pointer;
-            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .details-btn:hover {
-            background: rgba(255, 206, 138, 0.2);
-            border-color: rgba(255, 231, 196, 0.7);
-            transform: translateY(-1px);
-        }
-
-        .section-title {
-            margin: 0 0 0.55rem;
-            font-size: 0.98rem;
-            color: #ffeecf;
-            letter-spacing: 0;
-        }
-
-        .highlights,
-        .bots-list {
-            margin-top: 1rem;
-            padding-top: 0.85rem;
-            border-top: 1px solid rgba(255, 211, 148, 0.24);
-            opacity: 0;
-        }
-
-        .highlights ul,
-        .bots-list ul {
-            margin: 0;
-            padding: 0;
-            list-style: none;
-            display: grid;
-            gap: 0.5rem;
-        }
-
-        .highlights li {
-            position: relative;
-            display: block;
-            padding-left: 1rem;
-            color: #f8e5cb;
-            font-size: 0.9rem;
-            line-height: 1.4;
-        }
-
-        .highlights li::before {
-            content: "•";
-            position: absolute;
-            left: 0;
-            top: 0;
-            color: #f8c87b;
-        }
-
-        .highlight-text {
-            display: block;
-        }
-
-        .bots-list li {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: start;
-            gap: 0.55rem 0.75rem;
-            color: #f8e5cb;
-            padding: 0.58rem 0.64rem;
-            border: 1px solid rgba(255, 214, 155, 0.17);
-            border-radius: 8px;
-            background: rgba(255, 246, 232, 0.04);
-        }
-
-        .bot-main {
-            min-width: 0;
-        }
-
-        .bot-top {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            gap: 0.3rem 0.45rem;
-        }
-
-        .bot-name {
-            color: #ffe8c1;
-            font-size: 0.9rem;
-            line-height: 1.3;
-            font-weight: 600;
-        }
-
-        .bot-handle {
-            color: #efc892;
-            font-size: 0.82rem;
-            line-height: 1.25;
-            word-break: break-word;
-        }
-
-        .bot-description {
-            margin: 0.28rem 0 0;
-            color: #f3dfc2;
-            font-size: 0.82rem;
-            line-height: 1.35;
-        }
-
-        .bot-link {
-            color: #ffd69b;
-            text-decoration: none;
-            border-bottom: 1px dashed rgba(255, 214, 155, 0.55);
-            transition: color 0.2s ease, border-color 0.2s ease;
-            flex-shrink: 0;
-            white-space: nowrap;
-            align-self: start;
-        }
-
-        .bot-link:hover {
-            color: #fff1d4;
-            border-color: rgba(255, 241, 212, 0.85);
-        }
-
-        .social-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.55rem;
-            margin-top: 0.95rem;
-            opacity: 0;
-        }
-
-        .social-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            padding: 0.45rem 0.72rem;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 220, 172, 0.28);
-            background: rgba(255, 244, 229, 0.07);
-            color: #ffdeb0;
-            text-decoration: none;
-            font-size: 0.82rem;
-            line-height: 1;
-            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-        }
-
-        .social-link:hover {
-            transform: translateY(-2px);
-            background: rgba(255, 216, 155, 0.2);
-            border-color: rgba(255, 228, 190, 0.65);
-        }
-
-        .social-link svg {
-            width: 15px;
-            height: 15px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 1.8;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            flex-shrink: 0;
-        }
-
-        .cta-panel {
-            margin-top: 1rem;
-            padding-top: 0.95rem;
-            border-top: 1px solid rgba(255, 211, 148, 0.24);
-            opacity: 0;
-        }
-
-        .cta-title {
-            margin: 0;
-            color: #fff0d5;
-            font-size: 1rem;
-            line-height: 1.3;
-        }
-
-        .cta-text {
-            margin: 0.42rem 0 0.75rem;
-            color: #f3ddbe;
-            font-size: 0.9rem;
-            line-height: 1.4;
-        }
-
-        .cta-note {
-            margin: -0.22rem 0 0.78rem;
-            color: #f0d7b2;
-            font-size: 0.85rem;
-            line-height: 1.45;
-        }
-
-        .cta-actions {
-            display: flex;
-            gap: 0.55rem;
-            flex-wrap: wrap;
-        }
-
-        .cta-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0.44rem 0.85rem;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 220, 172, 0.34);
-            background: rgba(255, 243, 223, 0.1);
-            color: #ffe6bf;
-            text-decoration: none;
-            font-size: 0.82rem;
-            line-height: 1;
-            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-        }
-
-        .cta-btn:hover {
-            transform: translateY(-2px);
-            background: rgba(255, 214, 153, 0.2);
-            border-color: rgba(255, 229, 189, 0.7);
-        }
-
-        .project-modal {
-            position: fixed;
-            inset: 0;
-            z-index: 10;
-            display: none;
-        }
-
-        .project-modal.is-open {
-            display: block;
-        }
-
-        .modal-backdrop {
-            position: absolute;
-            inset: 0;
-            background: rgba(11, 9, 8, 0.62);
-            backdrop-filter: blur(4px);
-        }
-
-        .modal-dialog {
-            position: relative;
-            width: min(680px, calc(100% - 2rem));
-            margin: min(8vh, 56px) auto 0;
-            background: linear-gradient(155deg, rgba(79, 58, 44, 0.96), rgba(43, 31, 24, 0.96));
-            border: 1px solid rgba(255, 216, 164, 0.36);
-            border-radius: 10px;
-            padding: 1rem;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-            max-height: calc(100vh - min(14vh, 120px));
-            overflow: auto;
-        }
-
-        .modal-top {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 0.6rem;
-            margin-bottom: 0.65rem;
-        }
-
-        .modal-title {
-            margin: 0;
-            font-size: 1.1rem;
-            color: #fff1d7;
-            line-height: 1.3;
-        }
-
-        .modal-close {
-            border: 1px solid rgba(255, 220, 172, 0.35);
-            background: rgba(255, 243, 224, 0.1);
-            color: #ffe1b2;
-            width: 28px;
-            height: 28px;
-            border-radius: 999px;
-            font-size: 1rem;
-            line-height: 1;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-
-        .modal-description {
-            margin: 0 0 0.75rem;
-            color: #f2debf;
-            font-size: 0.92rem;
-            line-height: 1.45;
-        }
-
-        .modal-block + .modal-block {
-            margin-top: 0.75rem;
-        }
-
-        .modal-block h3 {
-            margin: 0 0 0.35rem;
-            color: #ffedcb;
-            font-size: 0.9rem;
-            line-height: 1.3;
-        }
-
-        .modal-block p {
-            margin: 0;
-            color: #f2dfc2;
-            font-size: 0.86rem;
-            line-height: 1.45;
-        }
-
-        .modal-actions {
-            margin-top: 0.9rem;
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                flex-direction: column;
-                gap: 1.35rem;
-                padding: 1rem;
-            }
-
-            .lamp-wrapper {
-                width: min(200px, 62vw);
-                height: auto;
-                aspect-ratio: 7 / 10;
-            }
-
-            .portfolio-section {
-                width: 100%;
-            }
-
-            .portfolio-controls {
-                justify-content: center;
-            }
-
-            .project-header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .project-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .project-card {
-                min-height: 0;
-            }
-
-            .bots-list li {
-                grid-template-columns: 1fr;
-                gap: 0.45rem;
-            }
-
-            .bot-link {
-                margin-left: 0;
-                justify-self: start;
-            }
-
-            .modal-dialog {
-                width: calc(100% - 1rem);
-                margin-top: 0.75rem;
-                max-height: calc(100vh - 1.5rem);
-            }
-
-            .lamp-hint {
-                right: -22px;
-                top: 146px;
-                font-size: 0.74rem;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dimash DizZy Janibekov — Fullstack / Backend / Automation Developer portfolio. Backend systems, automation platforms, Telegram products, AI/RAG services and product MVPs." />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Dimash “DizZy” Janibekov — Fullstack / Backend / Automation Developer</title>
+  <style>
+    :root {
+      --bg: #071312;
+      --bg-2: #0b1f1d;
+      --card: rgba(12, 35, 32, 0.78);
+      --card-2: rgba(15, 46, 42, 0.78);
+      --border: rgba(94, 234, 212, 0.18);
+      --border-strong: rgba(94, 234, 212, 0.38);
+      --text: #ecfeff;
+      --muted: #a7f3d0;
+      --soft: #99f6e4;
+      --accent: #5eead4;
+      --accent-2: #14b8a6;
+      --accent-3: #0f766e;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+      --radius: 24px;
+      --radius-sm: 16px;
+      --max: 1160px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 5%, rgba(45, 212, 191, 0.18), transparent 34rem),
+        radial-gradient(circle at 90% 15%, rgba(94, 234, 212, 0.14), transparent 30rem),
+        linear-gradient(135deg, var(--bg), var(--bg-2) 45%, #041211);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(94, 234, 212, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(94, 234, 212, 0.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+      z-index: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+      background: rgba(5, 18, 17, 0.7);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 12px;
+      color: #042f2e;
+      background: linear-gradient(135deg, var(--accent), #ccfbf1);
+      box-shadow: 0 10px 32px rgba(45, 212, 191, 0.28);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      color: #d1fae5;
+      font-size: 0.9rem;
+      transition: 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      border-color: var(--border-strong);
+      background: rgba(20, 184, 166, 0.12);
+    }
+
+    .hero {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+      padding: 84px 0 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+      gap: 34px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      color: var(--soft);
+      background: rgba(20, 184, 166, 0.1);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(94, 234, 212, 0.12);
+    }
+
+    h1 {
+      margin: 22px 0 18px;
+      font-size: clamp(2.5rem, 7vw, 5.6rem);
+      line-height: 0.95;
+      letter-spacing: -0.08em;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff, #ccfbf1 42%, var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lead {
+      margin: 0;
+      color: #ccfbf1;
+      font-size: clamp(1rem, 2vw, 1.22rem);
+      max-width: 690px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #042f2e;
+      border-color: transparent;
+      box-shadow: 0 16px 42px rgba(20, 184, 166, 0.28);
+    }
+
+    .btn-secondary {
+      color: #ccfbf1;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .hero-card {
+      padding: 24px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(155deg, rgba(12, 35, 32, 0.88), rgba(6, 24, 22, 0.78));
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .hero-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .hero-list li {
+      display: flex;
+      gap: 10px;
+      color: #d1fae5;
+    }
+
+    .check {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-weight: 900;
+    }
+
+    .stats {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      padding-bottom: 34px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(12, 35, 32, 0.62);
+      border: 1px solid var(--border);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.8rem;
+      line-height: 1;
+      color: var(--accent);
+      letter-spacing: -0.04em;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 8px;
+      color: #ccfbf1;
+      font-size: 0.9rem;
+    }
+
+    section {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+      padding: 42px 0;
+    }
+
+    .section-head {
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      letter-spacing: -0.06em;
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: 520px;
+      color: #a7f3d0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      padding: 22px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: linear-gradient(155deg, rgba(12, 35, 32, 0.78), rgba(5, 24, 22, 0.72));
+      box-shadow: 0 18px 55px rgba(0, 0, 0, 0.22);
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      color: #f0fdfa;
+      letter-spacing: -0.03em;
+    }
+
+    .card p {
+      margin: 0;
+      color: #b6f7e5;
+    }
+
+    .card ul {
+      margin: 14px 0 0;
+      padding-left: 18px;
+      color: #d1fae5;
+    }
+
+    .card li + li {
+      margin-top: 7px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .tag {
+      padding: 6px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(94, 234, 212, 0.22);
+      background: rgba(20, 184, 166, 0.09);
+      color: #ccfbf1;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .project-card {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .project-icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(94, 234, 212, 0.22), rgba(20, 184, 166, 0.08));
+      border: 1px solid var(--border);
+      font-size: 1.35rem;
+    }
+
+    .project-card h3 a {
+      color: #f0fdfa;
+    }
+
+    .project-card h3 a:hover {
+      color: var(--accent);
+    }
+
+    .project-card .tags {
+      margin-top: auto;
+      padding-top: 18px;
+    }
+
+    .stack-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stack-chip {
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(4, 47, 46, 0.42);
+      color: #d1fae5;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 14px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 18px;
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(12, 35, 32, 0.58);
+    }
+
+    .timeline-item strong {
+      color: var(--accent);
+    }
+
+    .timeline-item p {
+      margin: 0;
+      color: #d1fae5;
+    }
+
+    .contact-box {
+      text-align: center;
+      padding: 40px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background:
+        radial-gradient(circle at 50% 0, rgba(94, 234, 212, 0.22), transparent 26rem),
+        rgba(12, 35, 32, 0.72);
+      box-shadow: var(--shadow);
+    }
+
+    .contact-box h2 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 5vw, 4rem);
+      letter-spacing: -0.07em;
+    }
+
+    .contact-box p {
+      margin: 0 auto 24px;
+      max-width: 720px;
+      color: #ccfbf1;
+    }
+
+    footer {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+      padding: 30px 0 44px;
+      color: #77d9ca;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 54px;
+      }
+
+      .stats,
+      .grid-3,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .timeline-item {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .nav-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav-links {
+        justify-content: flex-start;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+
+      .hero-card,
+      .card,
+      .contact-box {
+        padding: 18px;
+      }
+    }
+  </style>
 </head>
-<body data-on="false">
-<div class="dust-field" aria-hidden="true"></div>
+<body>
+  <div class="page">
+    <nav class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#top" aria-label="Home">
+          <span class="brand-mark">DZ</span>
+          <span>DizZyZ7</span>
+        </a>
+        <div class="nav-links">
+          <a href="#projects">Projects</a>
+          <a href="#stack">Stack</a>
+          <a href="#experience">Experience</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </div>
+    </nav>
 
-<div class="container">
-    <div class="lamp-wrapper">
-        <svg class="lamp-svg" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
-            <ellipse class="inner-glow" cx="100" cy="110" rx="60" ry="30" />
+    <main id="top">
+      <header class="hero">
+        <div>
+          <span class="eyebrow"><span class="pulse"></span> Fullstack / Backend / Automation Developer</span>
+          <h1><span class="gradient-text">Dimash “DizZy” Janibekov</span></h1>
+          <p class="lead">
+            I design and build backend systems, automation platforms, Telegram products, AI/RAG services and production-minded MVPs that remove manual work and connect business operations.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#projects">View projects</a>
+            <a class="btn btn-secondary" href="https://github.com/DizzyZ7" target="_blank" rel="noreferrer">GitHub profile</a>
+            <a class="btn btn-secondary" href="https://t.me/DizZy_Z7" target="_blank" rel="noreferrer">Telegram</a>
+          </div>
+        </div>
 
-            <rect class="lamp-base" x="92" y="100" width="16" height="160" rx="8" />
+        <aside class="hero-card">
+          <h2>Engineering profile</h2>
+          <ul class="hero-list">
+            <li><span class="check">✓</span><span>Backend APIs, PostgreSQL models, queues, workers and admin APIs.</span></li>
+            <li><span class="check">✓</span><span>Telegram bots, CRM/helpdesk integrations and workflow automation.</span></li>
+            <li><span class="check">✓</span><span>Docker, GitHub Actions, OpenAPI, testing and production-style delivery.</span></li>
+            <li><span class="check">✓</span><span>AI/RAG, monitoring, computer vision prototypes and product MVPs.</span></li>
+          </ul>
+        </aside>
+      </header>
 
-            <rect class="lamp-base" x="60" y="250" width="80" height="12" rx="6" />
+      <div class="stats" aria-label="Profile highlights">
+        <div class="stat"><strong>80+</strong><span>repositories across backend, bots, AI, monitoring and MVPs</span></div>
+        <div class="stat"><strong>87%</strong><span>manual processing reduction through automation workflows</span></div>
+        <div class="stat"><strong>Full cycle</strong><span>from idea and architecture to API, DB, Docker, CI/CD and docs</span></div>
+        <div class="stat"><strong>Product</strong><span>engineering decisions connected to business operations</span></div>
+      </div>
 
-            <g class="pull-cord">
-                <line class="cord-line" x1="130" y1="110" x2="130" y2="180" />
-                <circle class="cord-bead" cx="130" cy="190" r="6" />
-                <circle class="cord-hit" cx="130" cy="190" r="25" fill="transparent" />
-            </g>
+      <section id="value">
+        <div class="section-head">
+          <h2>Core value</h2>
+          <p>I am strongest where backend engineering meets real operational problems.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <h3>Backend engineering</h3>
+            <p>Stable APIs, data models, queues and service architecture.</p>
+            <ul>
+              <li>REST / OpenAPI services</li>
+              <li>PostgreSQL-backed systems</li>
+              <li>Auth, migrations and workers</li>
+              <li>Event ingestion and delivery queues</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Business automation</h3>
+            <p>Tools that remove repetitive work and connect teams.</p>
+            <ul>
+              <li>Telegram bots and Mini Apps</li>
+              <li>CRM/helpdesk workflows</li>
+              <li>Google Sheets and external APIs</li>
+              <li>Internal operational tools</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Product delivery</h3>
+            <p>From rough idea to maintainable MVP with docs and CI.</p>
+            <ul>
+              <li>Product prototypes</li>
+              <li>Dashboards and admin panels</li>
+              <li>Monitoring and alerts</li>
+              <li>Testing, Docker and CI pipelines</li>
+            </ul>
+          </article>
+        </div>
+      </section>
 
-            <!-- Mushroom Shade -->
-            <path class="lamp-shade" d="M30 110 C 30 50, 170 50, 170 110 C 170 125, 30 125, 30 110 Z" />
-        </svg>
-        <div class="lamp-hint" id="lampHint">Потяни меня</div>
-    </div>
-
-    <section class="portfolio-section">
-        <div class="portfolio-controls">
-            <div class="lang-switch" role="group" aria-label="Language switch">
-                <button class="lang-btn is-active" data-lang-btn="ru" type="button">RU</button>
-                <span class="lang-divider" aria-hidden="true">|</span>
-                <button class="lang-btn" data-lang-btn="en" type="button">ENG</button>
+      <section id="projects">
+        <div class="section-head">
+          <h2>Featured systems</h2>
+          <p>Selected projects that show backend, automation, product and infrastructure thinking.</p>
+        </div>
+        <div class="grid-2">
+          <article class="card project-card">
+            <div class="project-top">
+              <h3><a href="https://github.com/DizzyZ7/SignalBox" target="_blank" rel="noreferrer">SignalBox</a></h3>
+              <span class="project-icon">⚡</span>
             </div>
-        </div>
+            <p>Production-ready Go webhook/event ingestion service with PostgreSQL storage, deduplication, rate limiting, durable Telegram delivery queue, admin API, OpenAPI and GHCR Docker publishing.</p>
+            <div class="tags"><span class="tag">Go</span><span class="tag">PostgreSQL</span><span class="tag">Docker</span><span class="tag">OpenAPI</span></div>
+          </article>
 
-        <div class="portfolio-content" id="portfolioContent">
-            <h1 data-i18n="headline">Привет, я Димаш Джанибеков</h1>
-            <p class="tagline" data-i18n="tagline">Я создаю надежные продукты: автоматизацию, ботов и понятные сервисы.</p>
-            <p class="intro-note" data-i18n="intro">От Telegram-ботов и AI-ассистентов до API-платформ и UX-проектов для реальных бизнес-задач.</p>
-
-            <div class="quick-links">
-                <a class="quick-link" href="https://dizzyz7.github.io/fitpro-landing/" target="_blank" rel="noopener noreferrer" data-i18n="fitproDemo">FitPro демо</a>
+          <article class="card project-card">
+            <div class="project-top">
+              <h3><a href="https://github.com/DizzyZ7/WTF_Tast_Manager" target="_blank" rel="noreferrer">WTF / Work Task Flow</a></h3>
+              <span class="project-icon">🧭</span>
             </div>
+            <p>Self-hosted task and project management platform direction with workspace flows, task-board logic, real-time collaboration direction, product architecture and Docker/CI-ready MVP foundation.</p>
+            <div class="tags"><span class="tag">TypeScript</span><span class="tag">Next.js</span><span class="tag">PostgreSQL</span><span class="tag">WebSocket</span></div>
+          </article>
 
-            <div class="project-header">
-                <h2 class="section-title" data-i18n="projectsTitle">Ключевые проекты</h2>
-                <div class="project-filters" id="projectFilters"></div>
+          <article class="card project-card">
+            <div class="project-top">
+              <h3><a href="https://github.com/DizzyZ7/sme-cashflow-copilot" target="_blank" rel="noreferrer">SME Cashflow Copilot</a></h3>
+              <span class="project-icon">💸</span>
             </div>
+            <p>Financial assistant MVP for small and medium businesses: 14-day cashflow forecast, cash gap detection, what-if planning, audit trail, confidence scoring, CLI, Streamlit UI and HTTP API.</p>
+            <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">Streamlit</span><span class="tag">Pandas</span></div>
+          </article>
 
-            <div class="project-grid" id="projectGrid"></div>
-
-            <div class="highlights">
-                <h2 class="section-title" data-i18n="highlightsTitle">Что я делаю</h2>
-                <ul id="highlightList"></ul>
+          <article class="card project-card">
+            <div class="project-top">
+              <h3><a href="https://github.com/DizzyZ7/Intelligent-Support-Orchestrator-with-RAG-Async-Processing" target="_blank" rel="noreferrer">Intelligent Support Orchestrator</a></h3>
+              <span class="project-icon">🧠</span>
             </div>
+            <p>RAG-based support automation system with FastAPI gateway, Celery + Redis async processing, Qdrant vector search, LangChain RAG pipeline and Docker Compose deployment.</p>
+            <div class="tags"><span class="tag">FastAPI</span><span class="tag">Celery</span><span class="tag">Redis</span><span class="tag">Qdrant</span></div>
+          </article>
 
-            <div class="bots-list">
-                <h2 class="section-title" data-i18n="botsTitle">Боты и автоматизация</h2>
-                <ul id="botList"></ul>
+          <article class="card project-card">
+            <div class="project-top">
+              <h3><a href="https://github.com/DizzyZ7/TelcoNet-Guardian" target="_blank" rel="noreferrer">TelcoNet Guardian</a></h3>
+              <span class="project-icon">📡</span>
             </div>
+            <p>Monitoring and automation platform for telecom/NOC scenarios with async checks, ICMP/TCP validation, BGP/SNMP direction, SLA tracking, Telegram alerts, Prometheus and Grafana.</p>
+            <div class="tags"><span class="tag">Python</span><span class="tag">AsyncIO</span><span class="tag">Prometheus</span><span class="tag">Grafana</span></div>
+          </article>
 
-            <div class="social-links">
-                <a class="social-link" href="https://github.com/DizzyZ7" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-                    <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.1-1.5 6.1-6.8A5.3 5.3 0 0 0 20 5a4.9 4.9 0 0 0-.1-3.8s-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.3.8 5.1 1.2 5.1 1.2A4.9 4.9 0 0 0 5 5a5.3 5.3 0 0 0-1.2 3.7c0 5.3 3.1 6.5 6.1 6.8A3.4 3.4 0 0 0 9 18.1V22"/></svg>
-                    <span data-i18n="socialGithub">GitHub</span>
-                </a>
-                <a class="social-link" href="https://www.linkedin.com/in/dimash-janibekov-80a90b386/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-                    <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-                    <span data-i18n="socialLinkedIn">LinkedIn</span>
-                </a>
-                <a class="social-link" href="https://t.me/dizzypupa" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
-                    <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4z"/></svg>
-                    <span data-i18n="socialTelegram">Telegram</span>
-                </a>
-                <a class="social-link" href="mailto:dizzyod.z7@gmail.com" aria-label="Email">
-                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-                    <span data-i18n="socialEmail">Email</span>
-                </a>
+          <article class="card project-card">
+            <div class="project-top">
+              <h3><a href="https://github.com/DizzyZ7/worknest-api" target="_blank" rel="noreferrer">WorkNest API</a></h3>
+              <span class="project-icon">🧩</span>
             </div>
+            <p>Production-style backend API for workspace/task scenarios with FastAPI, clean entrypoint, SQLAlchemy models, Alembic migrations, Docker Compose setup and Pytest validation.</p>
+            <div class="tags"><span class="tag">FastAPI</span><span class="tag">SQLAlchemy</span><span class="tag">Alembic</span><span class="tag">Docker</span></div>
+          </article>
 
-            <div class="cta-panel">
-                <h2 class="cta-title" data-i18n="ctaTitle">Готов обсудить ваш проект</h2>
-                <p class="cta-text" data-i18n="ctaText">Если нужен разработчик под веб, автоматизацию, ботов или backend-задачи - напишите мне напрямую.</p>
-                <p class="cta-note" data-i18n="ctaNote">В портфолио показана часть реализованных проектов. Если у вас нестандартная задача, я проанализирую требования, оценю реализуемость и предложу рабочий план.</p>
-                <div class="cta-actions">
-                    <a class="cta-btn" href="https://t.me/dizzypupa" target="_blank" rel="noopener noreferrer" data-i18n="ctaTelegram">Написать в Telegram</a>
-                </div>
+          <article class="card project-card">
+            <div class="project-top">
+              <h3><a href="https://github.com/DizzyZ7/dodo-cv-table-detector" target="_blank" rel="noreferrer">Dodo CV Table Detector</a></h3>
+              <span class="project-icon">👁️</span>
             </div>
+            <p>Computer Vision tool for table occupancy detection from video using ROI-based analysis, background modeling, activity tracking, annotated video export, CSV timelines and JSON summary.</p>
+            <div class="tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">NumPy</span><span class="tag">Pandas</span></div>
+          </article>
+
+          <article class="card project-card">
+            <div class="project-top">
+              <h3><a href="https://github.com/DizzyZ7/qa-microservices-e2e-playwright-py" target="_blank" rel="noreferrer">QA Microservices E2E Framework</a></h3>
+              <span class="project-icon">🧪</span>
+            </div>
+            <p>Testing framework for API → UI → DB microservice flows with Playwright, Pytest, Page Object Model, PostgreSQL checks, cleanup isolation, Allure Reports and GitHub Actions CI.</p>
+            <div class="tags"><span class="tag">Playwright</span><span class="tag">Pytest</span><span class="tag">PostgreSQL</span><span class="tag">Allure</span></div>
+          </article>
         </div>
-    </section>
-</div>
+      </section>
 
-<div class="project-modal" id="projectModal" aria-hidden="true">
-    <div class="modal-backdrop" data-modal-close></div>
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-        <div class="modal-top">
-            <h2 class="modal-title" id="modalTitle"></h2>
-            <button class="modal-close" type="button" data-modal-close aria-label="Close">×</button>
+      <section id="stack">
+        <div class="section-head">
+          <h2>Stack map</h2>
+          <p>Tools I use to build, automate, ship and validate systems.</p>
         </div>
-        <p class="modal-description" id="modalDescription"></p>
-        <div class="modal-block">
-            <h3 id="modalRoleLabel">Роль</h3>
-            <p id="modalRole"></p>
+        <div class="stack-cloud">
+          <span class="stack-chip">Python</span>
+          <span class="stack-chip">Go</span>
+          <span class="stack-chip">TypeScript</span>
+          <span class="stack-chip">FastAPI</span>
+          <span class="stack-chip">Django</span>
+          <span class="stack-chip">Flask</span>
+          <span class="stack-chip">Next.js</span>
+          <span class="stack-chip">React</span>
+          <span class="stack-chip">PostgreSQL</span>
+          <span class="stack-chip">Redis</span>
+          <span class="stack-chip">MongoDB</span>
+          <span class="stack-chip">Qdrant</span>
+          <span class="stack-chip">Docker</span>
+          <span class="stack-chip">Nginx</span>
+          <span class="stack-chip">Linux</span>
+          <span class="stack-chip">GitHub Actions</span>
+          <span class="stack-chip">OpenAPI</span>
+          <span class="stack-chip">Playwright</span>
+          <span class="stack-chip">Pytest</span>
+          <span class="stack-chip">OpenCV</span>
+          <span class="stack-chip">Telegram Bot API</span>
+          <span class="stack-chip">Prometheus</span>
+          <span class="stack-chip">Grafana</span>
         </div>
-        <div class="modal-block">
-            <h3 id="modalStackLabel">Стек</h3>
-            <p id="modalStack"></p>
+      </section>
+
+      <section id="experience">
+        <div class="section-head">
+          <h2>Experience focus</h2>
+          <p>My practical focus is shipping useful systems, not just isolated code snippets.</p>
         </div>
-        <div class="modal-block">
-            <h3 id="modalResultLabel">Результат</h3>
-            <p id="modalResult"></p>
+        <div class="timeline">
+          <div class="timeline-item">
+            <strong>Backend</strong>
+            <p>APIs, data models, event ingestion, queues, deduplication, admin endpoints, health checks, OpenAPI, Docker and CI/CD.</p>
+          </div>
+          <div class="timeline-item">
+            <strong>Automation</strong>
+            <p>Telegram bots, CRM/helpdesk integrations, Google Sheets workflows, alerts, routing, templates and internal operational tooling.</p>
+          </div>
+          <div class="timeline-item">
+            <strong>AI / RAG</strong>
+            <p>Support automation, vector search, knowledge-base retrieval, async processing and practical AI-assisted workflows.</p>
+          </div>
+          <div class="timeline-item">
+            <strong>Quality</strong>
+            <p>E2E testing, API/UI/DB validation, Playwright, Pytest, Allure Reports and GitHub Actions checks.</p>
+          </div>
         </div>
-        <div class="modal-block">
-            <h3 id="modalArchitectureLabel">Архитектура</h3>
-            <p id="modalArchitecture"></p>
+      </section>
+
+      <section id="contact">
+        <div class="contact-box">
+          <h2>Let’s build something useful.</h2>
+          <p>I am interested in backend platforms, automation systems, Telegram products, AI/RAG tools and MVPs that solve real operational problems.</p>
+          <div class="hero-actions" style="justify-content:center">
+            <a class="btn btn-primary" href="https://t.me/DizZy_Z7" target="_blank" rel="noreferrer">Contact on Telegram</a>
+            <a class="btn btn-secondary" href="https://github.com/DizzyZ7" target="_blank" rel="noreferrer">Open GitHub</a>
+            <a class="btn btn-secondary" href="https://www.linkedin.com/in/dimash-janibekov-80a90b386" target="_blank" rel="noreferrer">LinkedIn</a>
+          </div>
         </div>
-        <div class="modal-block">
-            <h3 id="modalBusinessLabel">Для чего это бизнесу</h3>
-            <p id="modalBusiness"></p>
-        </div>
-        <div class="modal-actions" id="modalActions"></div>
-    </div>
-</div>
+      </section>
+    </main>
 
-<script src="https://unpkg.co/gsap@3/dist/gsap.min.js"></script>
-<script src="https://unpkg.com/gsap@3/dist/Draggable.min.js"></script>
-
-<script>
-    gsap.registerPlugin(Draggable);
-
-    const root = document.documentElement;
-    const body = document.body;
-    const portfolio = document.querySelector(".portfolio-section");
-    const portfolioContent = document.querySelector("#portfolioContent");
-    const cordBead = document.querySelector(".cord-bead");
-    const cordLine = document.querySelector(".cord-line");
-    const hitArea = document.querySelector(".cord-hit");
-    const dustField = document.querySelector(".dust-field");
-    const lampHint = document.querySelector("#lampHint");
-    const projectGrid = document.querySelector("#projectGrid");
-    const projectFilters = document.querySelector("#projectFilters");
-    const highlightList = document.querySelector("#highlightList");
-    const botList = document.querySelector("#botList");
-    const langButtons = document.querySelectorAll("[data-lang-btn]");
-    const projectModal = document.querySelector("#projectModal");
-    const modalTitle = document.querySelector("#modalTitle");
-    const modalDescription = document.querySelector("#modalDescription");
-    const modalRoleLabel = document.querySelector("#modalRoleLabel");
-    const modalRole = document.querySelector("#modalRole");
-    const modalStackLabel = document.querySelector("#modalStackLabel");
-    const modalStack = document.querySelector("#modalStack");
-    const modalResultLabel = document.querySelector("#modalResultLabel");
-    const modalResult = document.querySelector("#modalResult");
-    const modalArchitectureLabel = document.querySelector("#modalArchitectureLabel");
-    const modalArchitecture = document.querySelector("#modalArchitecture");
-    const modalBusinessLabel = document.querySelector("#modalBusinessLabel");
-    const modalBusiness = document.querySelector("#modalBusiness");
-    const modalActions = document.querySelector("#modalActions");
-    const modalCloseTriggers = document.querySelectorAll("[data-modal-close]");
-
-    let isOn = false;
-    let currentLang = "ru";
-    let hintTimer = null;
-    let activeFilter = "all";
-    let openedProjectId = null;
-
-    const i18n = {
-        ru: {
-            hint: "Потяни меня",
-            headline: "Привет, я Димаш Джанибеков",
-            tagline: "Я создаю продукты, которые решают реальные задачи бизнеса и людей.",
-            intro: "Работаю с web-проектами, лендингами, ботами, микросервисами и автоматизацией процессов: от идеи до рабочего результата.",
-            fitproDemo: "FitPro демо",
-            projectsTitle: "Ключевые проекты",
-            highlightsTitle: "Что я делаю",
-            botsTitle: "Боты и автоматизация",
-            socialGithub: "GitHub",
-            socialLinkedIn: "LinkedIn",
-            socialTelegram: "Telegram",
-            socialEmail: "Email",
-            githubLabel: "GitHub",
-            demoLabel: "Демо",
-            detailsLabel: "Разбор",
-            botOpenLabel: "Открыть",
-            roleLabel: "Роль",
-            stackLabel: "Стек",
-            resultLabel: "Результат",
-            architectureLabel: "Архитектура",
-            businessLabel: "Для чего это бизнесу",
-            ctaTitle: "Открыт к новым проектам",
-            ctaText: "В портфолио показана только часть моих работ: web, backend, автоматизация, боты, AI/CV и интеграции.",
-            ctaNote: "Если у вас нестандартная задача, напишите мне: я разберу требования, честно оценю реализуемость, сроки и предложу оптимальный план запуска.",
-            ctaTelegram: "Написать в Telegram",
-            filters: {
-                all: "Все",
-                web: "Web",
-                bots: "Bots",
-                automation: "Automation",
-                microservices: "Microservices",
-                ai_cv: "AI/CV",
-                voice: "Voice",
-                qa: "QA"
-            },
-            highlights: [
-                "Делаю сайты и лендинги с упором на конверсию, читаемую структуру и аккуратную адаптивную верстку.",
-                "Разрабатываю Telegram-ботов для приложений и соцсетей: антиспам, капча-верификация новых участников, игровые боты и сервисные помощники.",
-                "Строю чат-ботов для сетей ресторанов: обработка типовых запросов, маршрутизация обращений и снижение нагрузки на поддержку.",
-                "Проектирую и реализую backend-сервисы и API на Python/FastAPI: от бизнес-логики до интеграций и мониторинга.",
-                "Автоматизирую внутренние коммуникации компаний: KPI-отчеты, уведомления, интеграции с таблицами/CRM и рабочие workflow.",
-                "Собираю QA и e2e-пайплайны для микросервисов: API -> UI -> БД, Docker-окружение и CI.",
-                "Делаю CV/AI-проекты и голосовые инструменты: обработка видео, анализ данных, синтез и автоматизация речевых сценариев.",
-                "Есть опыт в формате официальной занятости и аутсорса: беру задачи под ключ и довожу их до рабочей версии.",
-                "Разрабатываю моды для Minecraft (Fabric, Java/Kotlin): игровые механики, QoL-улучшения и оптимизация UX."
-            ]
-        },
-        en: {
-            hint: "Pull me",
-            headline: "Hello, I'm Dimash Janibekov",
-            tagline: "I build products that solve real business and user problems.",
-            intro: "I work on web products, landing pages, bots, microservices, and process automation from concept to production-ready delivery.",
-            fitproDemo: "FitPro Demo",
-            projectsTitle: "Featured Projects",
-            highlightsTitle: "What I Build",
-            botsTitle: "Bots & Automation",
-            socialGithub: "GitHub",
-            socialLinkedIn: "LinkedIn",
-            socialTelegram: "Telegram",
-            socialEmail: "Email",
-            githubLabel: "GitHub",
-            demoLabel: "Live Demo",
-            detailsLabel: "Details",
-            botOpenLabel: "Open",
-            roleLabel: "Role",
-            stackLabel: "Stack",
-            resultLabel: "Outcome",
-            architectureLabel: "Architecture",
-            businessLabel: "Business Value",
-            ctaTitle: "Open to New Projects",
-            ctaText: "This portfolio shows only part of my work across web, backend, automation, bots, AI/CV, and integrations.",
-            ctaNote: "If your case is unusual, message me. I will review the requirements, confirm feasibility, estimate timing, and propose a practical delivery plan.",
-            ctaTelegram: "Message on Telegram",
-            filters: {
-                all: "All",
-                web: "Web",
-                bots: "Bots",
-                automation: "Automation",
-                microservices: "Microservices",
-                ai_cv: "AI/CV",
-                voice: "Voice",
-                qa: "QA"
-            },
-            highlights: [
-                "I build websites and landing pages focused on conversion, clean content hierarchy, and reliable responsive behavior.",
-                "I develop Telegram bots for apps and social channels: anti-spam, captcha-based newcomer checks, game bots, and service assistants.",
-                "I deliver chatbot solutions for restaurant chains: FAQ handling, request routing, and support load reduction.",
-                "I design and implement backend services and APIs with Python/FastAPI, including integrations and operational tooling.",
-                "I automate internal communication systems: KPI reports, alerts, sheet/CRM integrations, and day-to-day workflows.",
-                "I build QA and E2E frameworks for microservices: API -> UI -> DB validation, Dockerized setup, and CI pipelines.",
-                "I ship CV/AI and voice-oriented tools: video analysis, data processing, and speech automation scenarios.",
-                "I have both formal employment and outsourcing experience, delivering complete solutions from scope to working release.",
-                "I create Minecraft mods (Fabric, Java/Kotlin): gameplay mechanics, QoL upgrades, and technical optimization."
-            ]
-        }
-    };
-
-    const projectData = [
-        {
-            id: "sme-cashflow-copilot",
-            emoji: "📊",
-            thumb: "thumb-1",
-            categories: ["automation", "microservices", "ai_cv"],
-            github: "https://github.com/DizzyZ7/sme-cashflow-copilot",
-            demo: null,
-            title: {
-                ru: "SME Cashflow Copilot",
-                en: "SME Cashflow Copilot"
-            },
-            description: {
-                ru: "Копилот для прогноза кассовых разрывов: сценарный анализ, налоговые события и рекомендации по стабилизации cashflow.",
-                en: "A cashflow copilot for forecasting liquidity gaps with scenario planning, tax events, and actionable recovery recommendations."
-            },
-            role: {
-                ru: "Solo Developer: архитектура, бизнес-логика, API, UI, тестирование, CI.",
-                en: "Solo Developer: architecture, business logic, API, UI, testing, and CI."
-            },
-            stack: {
-                ru: "Python, Streamlit, FastAPI, SQLite, Docker, GitHub Actions.",
-                en: "Python, Streamlit, FastAPI, SQLite, Docker, GitHub Actions."
-            },
-            result: {
-                ru: "Собран рабочий MVP, который помогает заранее видеть кассовые риски и выбирать лучший план действий.",
-                en: "Delivered a working MVP that helps detect cashflow risks early and choose the best recovery scenario."
-            },
-            architecture: {
-                ru: "Модульный сервис: ingestion данных, forecasting engine, scenario engine, API слой и UI.",
-                en: "Modular design: data ingestion, forecasting engine, scenario engine, API layer, and UI."
-            },
-            business: {
-                ru: "Снижает вероятность кассовых разрывов и ускоряет управленческие решения.",
-                en: "Reduces liquidity-gap risk and speeds up financial decision making."
-            }
-        },
-        {
-            id: "autoops-brain",
-            emoji: "🧠",
-            thumb: "thumb-2",
-            categories: ["bots", "automation", "microservices", "ai_cv"],
-            github: "https://github.com/DizzyZ7/autoops-brain",
-            demo: null,
-            title: {
-                ru: "AutoOps Brain",
-                en: "AutoOps Brain"
-            },
-            description: {
-                ru: "AI-сервис на FastAPI, который анализирует тикеты поддержки и предлагает автоматизацию через API и Telegram-боты.",
-                en: "An AI-powered FastAPI service that analyzes support tickets and suggests automation via APIs and Telegram bot flows."
-            },
-            role: {
-                ru: "Solo Developer: проектирование сервиса, pipeline анализа, API-контракт и интеграционный контур.",
-                en: "Solo Developer: service design, analysis pipeline, API contracts, and integration flow."
-            },
-            stack: {
-                ru: "Python, FastAPI, NLP, REST API, Docker.",
-                en: "Python, FastAPI, NLP, REST API, Docker."
-            },
-            result: {
-                ru: "Автоматизировал обработку типовых обращений и подготовку bot-first сценариев для поддержки.",
-                en: "Automated repetitive support analysis and generated bot-first automation scenarios."
-            },
-            architecture: {
-                ru: "REST-сервис с endpoint-ами анализа, категоризации и генерации automation-рекомендаций.",
-                en: "REST service with analysis, categorization, and automation-recommendation endpoints."
-            },
-            business: {
-                ru: "Снижает ручную нагрузку команды поддержки и повышает скорость ответа клиентам.",
-                en: "Cuts manual support workload and improves customer response speed."
-            }
-        },
-        {
-            id: "voice-project-rhvoice",
-            emoji: "🔊",
-            thumb: "thumb-3",
-            categories: ["voice", "automation", "ai_cv"],
-            github: "https://github.com/DizzyZ7/voice_project_rhvoice",
-            demo: null,
-            title: {
-                ru: "Voice Project RHVoice",
-                en: "Voice Project RHVoice"
-            },
-            description: {
-                ru: "Голосовой проект для синтеза речи и автоматизации озвучивания с фокусом на реальное применение в сервисах.",
-                en: "A voice automation project focused on speech synthesis workflows and practical integration scenarios."
-            },
-            role: {
-                ru: "Solo Developer: интеграция TTS-ядра, сценарии озвучивания, обработка входных данных.",
-                en: "Solo Developer: TTS integration, voice workflow design, and input processing."
-            },
-            stack: {
-                ru: "Python, RHVoice, text processing, automation scripts.",
-                en: "Python, RHVoice, text processing, automation scripts."
-            },
-            result: {
-                ru: "Собран воспроизводимый pipeline, который ускоряет создание голосового контента и сервисных озвучек.",
-                en: "Built a repeatable pipeline for faster voice-content production and service narration."
-            },
-            architecture: {
-                ru: "Скриптовая архитектура: входной текст -> предобработка -> синтез -> выходной аудиофайл.",
-                en: "Scripted flow: input text -> preprocessing -> synthesis -> output audio."
-            },
-            business: {
-                ru: "Ускоряет подготовку аудиоматериалов и снижает стоимость ручной озвучки.",
-                en: "Speeds up audio production and reduces manual voiceover effort."
-            }
-        },
-        {
-            id: "dodo-cv-table-detector",
-            emoji: "🎥",
-            thumb: "thumb-4",
-            categories: ["ai_cv", "automation"],
-            github: "https://github.com/DizzyZ7/dodo-cv-table-detector",
-            demo: null,
-            title: {
-                ru: "Dodo CV Table Detector",
-                en: "Dodo CV Table Detector"
-            },
-            description: {
-                ru: "Computer vision проект на OpenCV для детекции занятости столов по видео и поддержки операционных решений.",
-                en: "A computer vision tool using OpenCV for table occupancy detection from video to support operational decisions."
-            },
-            role: {
-                ru: "Solo Developer: CV-логика, обработка видео, правила классификации занятости.",
-                en: "Solo Developer: CV logic, video processing, and occupancy classification rules."
-            },
-            stack: {
-                ru: "Python, OpenCV, computer vision, frame analysis.",
-                en: "Python, OpenCV, computer vision, frame analysis."
-            },
-            result: {
-                ru: "Система автоматически оценивает занятость столов и дает данные для операционной аналитики.",
-                en: "The system auto-detects table occupancy and provides actionable ops analytics data."
-            },
-            architecture: {
-                ru: "Поток кадров -> детекция зон столов -> статус занятости -> агрегированные метрики.",
-                en: "Frame stream -> table-zone detection -> occupancy status -> aggregated metrics."
-            },
-            business: {
-                ru: "Помогает улучшать планирование смен и загрузку зала на основе фактических данных.",
-                en: "Helps optimize staffing and floor utilization using factual occupancy data."
-            }
-        },
-        {
-            id: "qa-microservices-e2e",
-            emoji: "🧪",
-            thumb: "thumb-5",
-            categories: ["qa", "microservices", "automation"],
-            github: "https://github.com/DizzyZ7/qa-microservices-e2e-playwright-py",
-            demo: "https://dizzyz7.github.io/qa-microservices-e2e-playwright-py/",
-            title: {
-                ru: "QA Microservices E2E",
-                en: "QA Microservices E2E"
-            },
-            description: {
-                ru: "Сквозной QA-фреймворк: проверка цепочки API -> UI -> БД, Docker-среда, CI и Allure-артефакты.",
-                en: "An end-to-end QA framework validating API -> UI -> DB flow with Docker, CI pipelines, and Allure artifacts."
-            },
-            role: {
-                ru: "Solo Developer: стратегия тестирования, e2e-сценарии, инфраструктура артефактов и CI.",
-                en: "Solo Developer: testing strategy, e2e scenarios, artifact pipeline, and CI."
-            },
-            stack: {
-                ru: "Playwright, Pytest, PostgreSQL, Docker, GitHub Actions, Allure.",
-                en: "Playwright, Pytest, PostgreSQL, Docker, GitHub Actions, Allure."
-            },
-            result: {
-                ru: "Настроена надежная проверка критичных бизнес-флоу с прозрачной диагностикой падений.",
-                en: "Built reliable validation for critical business flows with clear failure diagnostics."
-            },
-            architecture: {
-                ru: "Тестовая пирамида API+UI, POM-структура, DB-валидация и централизованные артефакты.",
-                en: "API+UI test pyramid, POM structure, DB verification, and centralized artifacts."
-            },
-            business: {
-                ru: "Снижает риск регрессий перед релизами и сокращает время поиска проблем.",
-                en: "Reduces release regression risk and cuts issue investigation time."
-            }
-        },
-        {
-            id: "fitpro-landing",
-            emoji: "🏋️",
-            thumb: "thumb-6",
-            categories: ["web"],
-            github: "https://github.com/DizzyZ7/fitpro-landing",
-            demo: "https://dizzyz7.github.io/fitpro-landing/",
-            title: {
-                ru: "FitPro Landing",
-                en: "FitPro Landing"
-            },
-            description: {
-                ru: "Премиальный лендинг с сильной визуальной подачей, адаптивной версткой и акцентом на понятную конверсионную структуру.",
-                en: "A premium landing page with polished visuals, responsive layout, and a conversion-focused structure."
-            },
-            role: {
-                ru: "Solo Developer: концепт, UI/UX, анимации, адаптив и упаковка под продажу.",
-                en: "Solo Developer: concept, UI/UX, animations, responsive behavior, and sales-ready packaging."
-            },
-            stack: {
-                ru: "HTML, CSS, JavaScript, React (single-file approach), motion effects.",
-                en: "HTML, CSS, JavaScript, React (single-file approach), motion effects."
-            },
-            result: {
-                ru: "Получился продающий landing с понятной структурой, быстрым стартом и готовностью к white-label.",
-                en: "Delivered a conversion-oriented landing page ready for quick launch and white-label customization."
-            },
-            architecture: {
-                ru: "Одностраничная modular-структура: hero, offer blocks, CTA, motion-hooks и адаптивные секции.",
-                en: "Single-page modular layout: hero, offer blocks, CTA, motion hooks, and responsive sections."
-            },
-            business: {
-                ru: "Ускоряет запуск маркетинговых кампаний и презентацию услуги без лишних доработок.",
-                en: "Speeds up marketing launch and service presentation with minimal extra work."
-            }
-        },
-        {
-            id: "worknest-api",
-            emoji: "🗂️",
-            thumb: "thumb-2",
-            categories: ["microservices", "automation", "web"],
-            github: "https://github.com/DizzyZ7/worknest-api",
-            demo: null,
-            title: {
-                ru: "WorkNest API",
-                en: "WorkNest API"
-            },
-            description: {
-                ru: "REST API для рабочего пространства и задач: единая backend-основа для командной работы, статусов и операционных процессов.",
-                en: "A REST API for collaborative workspace and task management as a backend core for team workflows and status handling."
-            },
-            role: {
-                ru: "Solo Developer: backend-архитектура, проектирование API-контрактов, бизнес-логика и структура модулей.",
-                en: "Solo Developer: backend architecture, API contract design, business logic, and modular structure."
-            },
-            stack: {
-                ru: "Python, FastAPI, REST, сервисная архитектура.",
-                en: "Python, FastAPI, REST, service-oriented architecture."
-            },
-            result: {
-                ru: "Подготовил расширяемую API-платформу, на которой можно быстро собирать внутренние рабочие инструменты.",
-                en: "Delivered an extensible API platform for rapidly building internal productivity tools."
-            },
-            architecture: {
-                ru: "Модульный backend: доменные сущности, endpoints, слои бизнес-логики и инфраструктурные интеграции.",
-                en: "Modular backend with domain entities, endpoints, business-logic layers, and integration points."
-            },
-            business: {
-                ru: "Сокращает время запуска внутренних сервисов и упрощает развитие продукта.",
-                en: "Reduces internal tool delivery time and simplifies product evolution."
-            }
-        },
-        {
-            id: "hh-vacancy-parser",
-            emoji: "📑",
-            thumb: "thumb-4",
-            categories: ["automation", "ai_cv"],
-            github: "https://github.com/DizzyZ7/hh-vacancy-parser",
-            demo: null,
-            title: {
-                ru: "HH Vacancy Parser",
-                en: "HH Vacancy Parser"
-            },
-            description: {
-                ru: "Инструмент для анализа вакансий hh.ru: парсинг, оценка соответствия навыков кандидата и экспорт отчета в удобный формат.",
-                en: "A hh.ru vacancy analysis tool with parsing, candidate skill-match scoring, and export-ready reporting."
-            },
-            role: {
-                ru: "Solo Developer: парсинг-логика, нормализация данных, модели оценки и отчетный контур.",
-                en: "Solo Developer: parsing logic, data normalization, scoring models, and reporting flow."
-            },
-            stack: {
-                ru: "Python, data parsing, аналитика данных, отчетность.",
-                en: "Python, data parsing, data analytics, reporting."
-            },
-            result: {
-                ru: "Автоматизировал первичный отбор вакансий и сделал процесс принятия решений заметно быстрее.",
-                en: "Automated first-pass vacancy filtering and made decision-making significantly faster."
-            },
-            architecture: {
-                ru: "Pipeline: сбор вакансий -> извлечение навыков -> оценка релевантности -> экспорт результатов.",
-                en: "Pipeline: vacancy collection -> skill extraction -> relevance scoring -> result export."
-            },
-            business: {
-                ru: "Экономит время на ручной разбор вакансий и повышает качество отбора.",
-                en: "Saves manual screening time and improves selection quality."
-            }
-        },
-        {
-            id: "avito-watcher-bot",
-            emoji: "🛒",
-            thumb: "thumb-5",
-            categories: ["bots", "automation", "microservices"],
-            github: null,
-            demo: null,
-            title: {
-                ru: "Avito Watcher Bot",
-                en: "Avito Watcher Bot"
-            },
-            description: {
-                ru: "Telegram-бот мониторинга объявлений Avito: подписки на поисковые ссылки, фильтрация, фоновая проверка и моментальные уведомления без дублей.",
-                en: "A Telegram bot for Avito listing monitoring with search subscriptions, filtering, background polling, and instant deduplicated alerts."
-            },
-            role: {
-                ru: "Solo Developer: логика подписок, антидубли, адаптивный polling, меню управления и эксплуатационные настройки.",
-                en: "Solo Developer: subscription logic, deduplication, adaptive polling, control menu, and operational configuration."
-            },
-            stack: {
-                ru: "Python, Telegram Bot API, parsing workflows, background jobs.",
-                en: "Python, Telegram Bot API, parsing workflows, background jobs."
-            },
-            result: {
-                ru: "Собран рабочий сервис для оперативного отслеживания новых объявлений под пользовательские критерии.",
-                en: "Built a working service for real-time tracking of new listings against user-defined criteria."
-            },
-            architecture: {
-                ru: "Слой подписок и фильтров + обработчик источника объявлений + очередь уведомлений + антидубль-механизм.",
-                en: "Subscription/filter layer + listing source processor + notification flow + deduplication mechanism."
-            },
-            business: {
-                ru: "Помогает быстрее находить подходящие предложения и снижает ручной мониторинг.",
-                en: "Helps discover relevant offers faster and reduces manual monitoring effort."
-            }
-        },
-        {
-            id: "chess-diagram-editor",
-            emoji: "♟️",
-            thumb: "thumb-3",
-            categories: ["web", "automation"],
-            github: "https://github.com/DizzyZ7/chess-diagram-editor",
-            demo: null,
-            title: {
-                ru: "Chess Diagram Editor",
-                en: "Chess Diagram Editor"
-            },
-            description: {
-                ru: "Редактор шахматных диаграмм с гибкой настройкой доски и экспортом изображений высокого качества для контента и обучения.",
-                en: "A chess diagram editor with flexible board customization and high-resolution export for content and training materials."
-            },
-            role: {
-                ru: "Solo Developer: UI, механика расстановки фигур, настройки стиля доски и экспорт.",
-                en: "Solo Developer: UI, piece placement mechanics, board styling settings, and export pipeline."
-            },
-            stack: {
-                ru: "Python, PyQt6, графическая сцена, экспорт PNG.",
-                en: "Python, PyQt6, graphics scene workflows, PNG export."
-            },
-            result: {
-                ru: "Реализовал инструмент, который ускоряет подготовку визуальных шахматных материалов.",
-                en: "Delivered a practical tool that speeds up preparation of visual chess materials."
-            },
-            architecture: {
-                ru: "Desktop UI + модуль доски + управление фигурами + экспортный модуль с поддержкой высокого DPI.",
-                en: "Desktop UI + board module + piece-management layer + high-DPI export module."
-            },
-            business: {
-                ru: "Удобен для образовательных и контентных задач, где важны качество и скорость подготовки диаграмм.",
-                en: "Useful for educational and content workflows where output quality and speed matter."
-            }
-        }
-    ];
-
-    const filterOrder = ["all", "web", "bots", "automation", "microservices", "ai_cv", "voice", "qa"];
-
-    const botData = [
-        {
-            name: { ru: "PokePulse Bot", en: "PokePulse Bot" },
-            handle: "@PokePulse_Bot",
-            url: "https://t.me/PokePulse_Bot",
-            description: {
-                ru: "Игровой Telegram-бот по мотивам Pokemon: спавны в чатах, ловля по кнопке, коллекция, XP/уровни, daily-бонусы и внутренняя экономика.",
-                en: "A Pokemon-style Telegram game bot: chat spawns, one-tap catching, collection tracking, XP/levels, daily rewards, and in-bot economy."
-            }
-        },
-        {
-            name: { ru: "Fosgen AntiSpam Bot", en: "Fosgen AntiSpam Bot" },
-            handle: "@Fosgen_AntiSpam_bot",
-            url: "https://t.me/Fosgen_AntiSpam_bot",
-            description: {
-                ru: "Антиспам-модератор для чатов: фильтрует токсичный контент по regex, ведет предупреждения, применяет mute/ban и проверяет новых участников через капчу против ботов.",
-                en: "A chat anti-spam moderator: regex-based toxic-content filtering, warning tracking, automatic mute/ban actions, and captcha-based newcomer verification against bot raids."
-            }
-        },
-        {
-            name: { ru: "Vopros Apteke Bot", en: "Vopros Apteke Bot" },
-            handle: "@vopros_apteke_2_bot",
-            url: "https://t.me/vopros_apteke_2_bot",
-            description: {
-                ru: "Сервисный бот для аптечных вопросов: принимает обращения, структурирует запросы и направляет их в нужный поток обработки.",
-                en: "A pharmacy support bot: collects user requests, structures incoming questions, and routes them to the right handling flow."
-            }
-        },
-        {
-            name: { ru: "DizZy Aim Bot", en: "DizZy Aim Bot" },
-            handle: "@DizZyAim_bot",
-            url: "https://t.me/DizZyAim_bot",
-            description: {
-                ru: "Интерактивный bot-проект с игровыми механиками: активности на реакцию и точность, команды управления и логика прогресса.",
-                en: "An interactive game-oriented bot: reaction/aim activities, control commands, and progression logic."
-            }
-        },
-        {
-            name: { ru: "Help Tokyo Bot", en: "Help Tokyo Bot" },
-            handle: "@Help_Tokyo_bot",
-            url: "https://t.me/Help_Tokyo_bot",
-            description: {
-                ru: "Бот-помощник клиентского сервиса: быстрые ответы на частые вопросы, маршрутизация обращений и передача сложных кейсов в поддержку.",
-                en: "A customer support assistant bot: fast FAQ answers, request routing, and escalation of complex cases to support."
-            }
-        }
-    ];
-
-    function createDust(count = 24) {
-        for (let i = 0; i < count; i++) {
-            const particle = document.createElement("span");
-            particle.className = "dust-particle";
-            const size = (Math.random() * 4 + 2).toFixed(2);
-            particle.style.width = `${size}px`;
-            particle.style.height = `${size}px`;
-            particle.style.left = `${(Math.random() * 100).toFixed(2)}%`;
-            particle.style.top = `${(Math.random() * 100).toFixed(2)}%`;
-            particle.style.setProperty("--dx", `${(Math.random() * 48 - 24).toFixed(2)}px`);
-            particle.style.setProperty("--dy", `${(-35 - Math.random() * 65).toFixed(2)}px`);
-            particle.style.setProperty("--dur", `${(6 + Math.random() * 8).toFixed(2)}s`);
-            particle.style.setProperty("--delay", `${(-Math.random() * 8).toFixed(2)}s`);
-            dustField.appendChild(particle);
-        }
-    }
-
-    function getVisibleProjects() {
-        if (activeFilter === "all") return projectData;
-        return projectData.filter((project) => project.categories.includes(activeFilter));
-    }
-
-    function renderProjectFilters(lang) {
-        projectFilters.innerHTML = filterOrder.map((filterKey) => `
-            <button type="button" class="filter-btn ${activeFilter === filterKey ? "is-active" : ""}" data-filter="${filterKey}">
-                ${i18n[lang].filters[filterKey]}
-            </button>
-        `).join("");
-    }
-
-    function renderProjects(lang, animate = false) {
-        const visibleProjects = getVisibleProjects();
-        projectGrid.innerHTML = visibleProjects.map((project) => `
-            <article class="project-card" data-project-id="${project.id}">
-                <div class="project-thumb ${project.thumb}">${project.emoji}</div>
-                <h3>${project.title[lang]}</h3>
-                <p>${project.description[lang]}</p>
-                <div class="project-meta">
-                    <div class="meta-row"><strong>${i18n[lang].roleLabel}:</strong><span>${project.role[lang]}</span></div>
-                    <div class="meta-row"><strong>${i18n[lang].stackLabel}:</strong><span>${project.stack[lang]}</span></div>
-                    <div class="meta-row"><strong>${i18n[lang].resultLabel}:</strong><span>${project.result[lang]}</span></div>
-                </div>
-                <div class="card-actions">
-                    ${project.github ? `<a class="mini-btn" href="${project.github}" target="_blank" rel="noopener noreferrer">${i18n[lang].githubLabel}</a>` : ""}
-                    ${project.demo ? `<a class="mini-btn" href="${project.demo}" target="_blank" rel="noopener noreferrer">${i18n[lang].demoLabel}</a>` : ""}
-                    <button type="button" class="details-btn" data-open-project="${project.id}">${i18n[lang].detailsLabel}</button>
-                </div>
-            </article>
-        `).join("");
-
-        if (animate && isOn) {
-            gsap.fromTo(".project-card", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power2.out" });
-        }
-    }
-
-    function renderHighlights(lang) {
-        highlightList.innerHTML = i18n[lang].highlights.map((item) => `
-            <li><span class="highlight-text">${item}</span></li>
-        `).join("");
-    }
-
-    function renderBots(lang) {
-        botList.innerHTML = botData.map((bot) => `
-            <li>
-                <div class="bot-main">
-                    <div class="bot-top">
-                        <strong class="bot-name">${typeof bot.name === "string" ? bot.name : bot.name[lang]}</strong>
-                        <span class="bot-handle">${typeof bot.handle === "string" ? bot.handle : bot.handle[lang]}</span>
-                    </div>
-                    <p class="bot-description">${bot.description[lang]}</p>
-                </div>
-                <a class="bot-link" href="${bot.url}" target="_blank" rel="noopener noreferrer">${i18n[lang].botOpenLabel}</a>
-            </li>
-        `).join("");
-    }
-
-    function applyLanguage(lang) {
-        document.querySelectorAll("[data-i18n]").forEach((node) => {
-            const key = node.getAttribute("data-i18n");
-            if (i18n[lang][key]) {
-                node.textContent = i18n[lang][key];
-            }
-        });
-        renderProjectFilters(lang);
-        renderProjects(lang);
-        renderHighlights(lang);
-        renderBots(lang);
-        lampHint.textContent = i18n[lang].hint;
-        modalRoleLabel.textContent = i18n[lang].roleLabel;
-        modalStackLabel.textContent = i18n[lang].stackLabel;
-        modalResultLabel.textContent = i18n[lang].resultLabel;
-        modalArchitectureLabel.textContent = i18n[lang].architectureLabel;
-        modalBusinessLabel.textContent = i18n[lang].businessLabel;
-
-        if (openedProjectId) {
-            openProjectModal(openedProjectId, false);
-        }
-    }
-
-    function setLanguage(lang, animate = true) {
-        if (!i18n[lang]) return;
-        if (lang === currentLang && animate) return;
-
-        currentLang = lang;
-        langButtons.forEach((btn) => {
-            btn.classList.toggle("is-active", btn.getAttribute("data-lang-btn") === lang);
-        });
-
-        if (!animate) {
-            applyLanguage(lang);
-            return;
-        }
-
-        gsap.to(portfolioContent, {
-            opacity: 0,
-            duration: 0.2,
-            ease: "power2.out",
-            onComplete: () => {
-                applyLanguage(lang);
-                gsap.to(portfolioContent, { opacity: 1, duration: 0.28, ease: "power2.out" });
-            }
-        });
-    }
-
-    function closeProjectModal() {
-        openedProjectId = null;
-        projectModal.classList.remove("is-open");
-        projectModal.setAttribute("aria-hidden", "true");
-        body.classList.remove("modal-open");
-    }
-
-    function openProjectModal(projectId, animate = true) {
-        const project = projectData.find((item) => item.id === projectId);
-        if (!project) return;
-
-        openedProjectId = projectId;
-        modalTitle.textContent = project.title[currentLang];
-        modalDescription.textContent = project.description[currentLang];
-        modalRole.textContent = project.role[currentLang];
-        modalStack.textContent = project.stack[currentLang];
-        modalResult.textContent = project.result[currentLang];
-        modalArchitecture.textContent = project.architecture[currentLang];
-        modalBusiness.textContent = project.business[currentLang];
-
-        modalActions.innerHTML = `
-            ${project.github ? `<a class="mini-btn" href="${project.github}" target="_blank" rel="noopener noreferrer">${i18n[currentLang].githubLabel}</a>` : ""}
-            ${project.demo ? `<a class="mini-btn" href="${project.demo}" target="_blank" rel="noopener noreferrer">${i18n[currentLang].demoLabel}</a>` : ""}
-        `;
-
-        projectModal.classList.add("is-open");
-        projectModal.setAttribute("aria-hidden", "false");
-        body.classList.add("modal-open");
-
-        if (animate) {
-            gsap.fromTo(".modal-dialog", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" });
-        }
-    }
-
-    function hideHint() {
-        clearTimeout(hintTimer);
-        hintTimer = null;
-        lampHint.classList.remove("visible");
-    }
-
-    function scheduleHint() {
-        hideHint();
-        if (isOn) return;
-        hintTimer = setTimeout(() => {
-            if (!isOn) {
-                lampHint.classList.add("visible");
-                gsap.fromTo(lampHint, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" });
-            }
-        }, 2000);
-    }
-
-    createDust(26);
-    setLanguage("ru", false);
-    portfolio.style.display = "none";
-    scheduleHint();
-
-    langButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-            const lang = button.getAttribute("data-lang-btn");
-            setLanguage(lang, true);
-        });
-    });
-
-    projectFilters.addEventListener("click", (event) => {
-        const trigger = event.target.closest("[data-filter]");
-        if (!trigger) return;
-        const nextFilter = trigger.getAttribute("data-filter");
-        if (!nextFilter || nextFilter === activeFilter) return;
-        activeFilter = nextFilter;
-        renderProjectFilters(currentLang);
-        renderProjects(currentLang, true);
-    });
-
-    projectGrid.addEventListener("click", (event) => {
-        const trigger = event.target.closest("[data-open-project]");
-        if (!trigger) return;
-        openProjectModal(trigger.getAttribute("data-open-project"));
-    });
-
-    modalCloseTriggers.forEach((trigger) => {
-        trigger.addEventListener("click", () => {
-            closeProjectModal();
-        });
-    });
-
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && projectModal.classList.contains("is-open")) {
-            closeProjectModal();
-        }
-    });
-
-    // --- Draggable lamp cord (keep exactly the same) ---
-    Draggable.create(hitArea, {
-        type: "y",
-        bounds: { minY: 0, maxY: 60 },
-        onPress: function() {
-            hideHint();
-        },
-        onDrag: function() {
-            if (!isOn) {
-                hideHint();
-            }
-            gsap.set(cordBead, { y: this.y });
-            gsap.set(cordLine, { attr: { y2: 180 + this.y } });
-        },
-        onRelease: function() {
-            if (this.y > 30) {
-                toggleLamp();
-            } else if (!isOn) {
-                scheduleHint();
-            }
-            gsap.to([cordBead, hitArea], { y: 0, duration: 0.5, ease: "back.out(2.5)" });
-            gsap.to(cordLine, { attr: { y2: 180 }, duration: 0.5, ease: "back.out(2.5)" });
-        }
-    });
-
-    function toggleLamp() {
-        isOn = !isOn;
-        body.setAttribute("data-on", isOn);
-        root.style.setProperty("--on", isOn ? 1 : 0);
-
-        if (isOn) {
-            gsap.to(body, { backgroundColor: "#1c1f24", duration: 0.6 });
-            portfolio.style.display = "block";
-            hideHint();
-
-            gsap.set(".project-card", { opacity: 0, y: 30 });
-            gsap.set(".highlights, .bots-list, .social-links, .cta-panel", { opacity: 0, y: 16 });
-
-            gsap.fromTo(portfolio,
-                { opacity: 0, y: 40 },
-                { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }
-            );
-            gsap.fromTo(".project-card",
-                { opacity: 0, y: 30 },
-                { opacity: 1, y: 0, stagger: 0.1, duration: 0.6, delay: 0.3, ease: "back.out(1.7)" }
-            );
-            gsap.to(".highlights", { opacity: 1, y: 0, duration: 0.45, delay: 0.45, ease: "power2.out" });
-            gsap.to(".bots-list", { opacity: 1, y: 0, duration: 0.45, delay: 0.53, ease: "power2.out" });
-            gsap.to(".social-links", { opacity: 1, y: 0, duration: 0.45, delay: 0.61, ease: "power2.out" });
-            gsap.to(".cta-panel", { opacity: 1, y: 0, duration: 0.45, delay: 0.69, ease: "power2.out" });
-        } else {
-            closeProjectModal();
-            gsap.to(body, { backgroundColor: "#121417", duration: 0.6 });
-            gsap.to(".project-card", { opacity: 0, y: 24, stagger: 0.05, duration: 0.24, ease: "power2.in" });
-            gsap.to(".highlights, .bots-list, .social-links, .cta-panel", { opacity: 0, y: 18, duration: 0.22, ease: "power2.in" });
-            gsap.to(portfolio, {
-                opacity: 0,
-                y: 40,
-                duration: 0.4,
-                ease: "power2.in",
-                onComplete: () => {
-                    portfolio.style.display = "none";
-                    scheduleHint();
-                }
-            });
-        }
-    }
-</script>
-
+    <footer>
+      Built by Dimash “DizZy” Janibekov · Fullstack / Backend / Automation Developer · Big fan of cats, dogs and horses
+    </footer>
+  </div>
 </body>
 </html>
