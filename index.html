@@ -26,13 +26,9 @@
       --max: 1160px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
@@ -60,15 +56,9 @@
       z-index: 0;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
+    a { color: inherit; text-decoration: none; }
 
-    .page {
-      position: relative;
-      z-index: 1;
-    }
+    .page { position: relative; z-index: 1; }
 
     .nav {
       position: sticky;
@@ -214,9 +204,7 @@
       background: rgba(255, 255, 255, 0.03);
     }
 
-    .btn:hover {
-      transform: translateY(-2px);
-    }
+    .btn:hover { transform: translateY(-2px); }
 
     .hero-card {
       padding: 24px;
@@ -309,17 +297,8 @@
       color: #a7f3d0;
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 
     .card {
       padding: 22px;
@@ -335,27 +314,12 @@
       letter-spacing: -0.03em;
     }
 
-    .card p {
-      margin: 0;
-      color: #b6f7e5;
-    }
+    .card p { margin: 0; color: #b6f7e5; }
 
-    .card ul {
-      margin: 14px 0 0;
-      padding-left: 18px;
-      color: #d1fae5;
-    }
+    .card ul { margin: 14px 0 0; padding-left: 18px; color: #d1fae5; }
+    .card li + li { margin-top: 7px; }
 
-    .card li + li {
-      margin-top: 7px;
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 16px;
-    }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 
     .tag {
       padding: 6px 9px;
@@ -367,11 +331,7 @@
       font-weight: 700;
     }
 
-    .project-card {
-      min-height: 100%;
-      display: flex;
-      flex-direction: column;
-    }
+    .project-card { min-height: 100%; display: flex; flex-direction: column; }
 
     .project-top {
       display: flex;
@@ -392,24 +352,44 @@
       font-size: 1.35rem;
     }
 
-    .project-card h3 a {
+    .project-card h3 a { color: #f0fdfa; }
+    .project-card h3 a:hover { color: var(--accent); }
+    .project-card .tags { margin-top: auto; padding-top: 18px; }
+
+    .compact-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .compact-project {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(4, 47, 46, 0.32);
+      transition: 0.2s ease;
+    }
+
+    .compact-project:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: rgba(20, 184, 166, 0.12);
+    }
+
+    .compact-project strong {
+      display: block;
       color: #f0fdfa;
+      margin-bottom: 6px;
     }
 
-    .project-card h3 a:hover {
-      color: var(--accent);
+    .compact-project span {
+      display: block;
+      color: #b6f7e5;
+      font-size: 0.94rem;
     }
 
-    .project-card .tags {
-      margin-top: auto;
-      padding-top: 18px;
-    }
-
-    .stack-cloud {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .stack-cloud { display: flex; flex-wrap: wrap; gap: 10px; }
 
     .stack-chip {
       padding: 10px 12px;
@@ -421,10 +401,7 @@
       font-size: 0.92rem;
     }
 
-    .timeline {
-      display: grid;
-      gap: 14px;
-    }
+    .timeline { display: grid; gap: 14px; }
 
     .timeline-item {
       display: grid;
@@ -436,14 +413,8 @@
       background: rgba(12, 35, 32, 0.58);
     }
 
-    .timeline-item strong {
-      color: var(--accent);
-    }
-
-    .timeline-item p {
-      margin: 0;
-      color: #d1fae5;
-    }
+    .timeline-item strong { color: var(--accent); }
+    .timeline-item p { margin: 0; color: #d1fae5; }
 
     .contact-box {
       text-align: center;
@@ -478,46 +449,17 @@
     }
 
     @media (max-width: 900px) {
-      .hero {
-        grid-template-columns: 1fr;
-        padding-top: 54px;
-      }
-
-      .stats,
-      .grid-3,
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-
-      .section-head {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .timeline-item {
-        grid-template-columns: 1fr;
-      }
+      .hero { grid-template-columns: 1fr; padding-top: 54px; }
+      .stats, .grid-3, .grid-2, .compact-list { grid-template-columns: 1fr; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      .timeline-item { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 620px) {
-      .nav-inner {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .nav-links {
-        justify-content: flex-start;
-      }
-
-      .hero-actions .btn {
-        width: 100%;
-      }
-
-      .hero-card,
-      .card,
-      .contact-box {
-        padding: 18px;
-      }
+      .nav-inner { align-items: flex-start; flex-direction: column; }
+      .nav-links { justify-content: flex-start; }
+      .hero-actions .btn { width: 100%; }
+      .hero-card, .card, .contact-box { padding: 18px; }
     }
   </style>
 </head>
@@ -531,6 +473,7 @@
         </a>
         <div class="nav-links">
           <a href="#projects">Projects</a>
+          <a href="#more-projects">More work</a>
           <a href="#stack">Stack</a>
           <a href="#experience">Experience</a>
           <a href="#contact">Contact</a>
@@ -617,75 +560,110 @@
         </div>
         <div class="grid-2">
           <article class="card project-card">
-            <div class="project-top">
-              <h3><a href="https://github.com/DizzyZ7/SignalBox" target="_blank" rel="noreferrer">SignalBox</a></h3>
-              <span class="project-icon">⚡</span>
-            </div>
+            <div class="project-top"><h3><a href="https://github.com/DizzyZ7/SignalBox" target="_blank" rel="noreferrer">SignalBox</a></h3><span class="project-icon">⚡</span></div>
             <p>Production-ready Go webhook/event ingestion service with PostgreSQL storage, deduplication, rate limiting, durable Telegram delivery queue, admin API, OpenAPI and GHCR Docker publishing.</p>
             <div class="tags"><span class="tag">Go</span><span class="tag">PostgreSQL</span><span class="tag">Docker</span><span class="tag">OpenAPI</span></div>
           </article>
-
           <article class="card project-card">
-            <div class="project-top">
-              <h3><a href="https://github.com/DizzyZ7/WTF_Tast_Manager" target="_blank" rel="noreferrer">WTF / Work Task Flow</a></h3>
-              <span class="project-icon">🧭</span>
-            </div>
+            <div class="project-top"><h3><a href="https://github.com/DizzyZ7/WTF_Tast_Manager" target="_blank" rel="noreferrer">WTF / Work Task Flow</a></h3><span class="project-icon">🧭</span></div>
             <p>Self-hosted task and project management platform direction with workspace flows, task-board logic, real-time collaboration direction, product architecture and Docker/CI-ready MVP foundation.</p>
             <div class="tags"><span class="tag">TypeScript</span><span class="tag">Next.js</span><span class="tag">PostgreSQL</span><span class="tag">WebSocket</span></div>
           </article>
-
           <article class="card project-card">
-            <div class="project-top">
-              <h3><a href="https://github.com/DizzyZ7/sme-cashflow-copilot" target="_blank" rel="noreferrer">SME Cashflow Copilot</a></h3>
-              <span class="project-icon">💸</span>
-            </div>
+            <div class="project-top"><h3><a href="https://github.com/DizzyZ7/sme-cashflow-copilot" target="_blank" rel="noreferrer">SME Cashflow Copilot</a></h3><span class="project-icon">💸</span></div>
             <p>Financial assistant MVP for small and medium businesses: 14-day cashflow forecast, cash gap detection, what-if planning, audit trail, confidence scoring, CLI, Streamlit UI and HTTP API.</p>
             <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">Streamlit</span><span class="tag">Pandas</span></div>
           </article>
-
           <article class="card project-card">
-            <div class="project-top">
-              <h3><a href="https://github.com/DizzyZ7/Intelligent-Support-Orchestrator-with-RAG-Async-Processing" target="_blank" rel="noreferrer">Intelligent Support Orchestrator</a></h3>
-              <span class="project-icon">🧠</span>
-            </div>
+            <div class="project-top"><h3><a href="https://github.com/DizzyZ7/Intelligent-Support-Orchestrator-with-RAG-Async-Processing" target="_blank" rel="noreferrer">Intelligent Support Orchestrator</a></h3><span class="project-icon">🧠</span></div>
             <p>RAG-based support automation system with FastAPI gateway, Celery + Redis async processing, Qdrant vector search, LangChain RAG pipeline and Docker Compose deployment.</p>
             <div class="tags"><span class="tag">FastAPI</span><span class="tag">Celery</span><span class="tag">Redis</span><span class="tag">Qdrant</span></div>
           </article>
-
           <article class="card project-card">
-            <div class="project-top">
-              <h3><a href="https://github.com/DizzyZ7/TelcoNet-Guardian" target="_blank" rel="noreferrer">TelcoNet Guardian</a></h3>
-              <span class="project-icon">📡</span>
-            </div>
+            <div class="project-top"><h3><a href="https://github.com/DizzyZ7/TelcoNet-Guardian" target="_blank" rel="noreferrer">TelcoNet Guardian</a></h3><span class="project-icon">📡</span></div>
             <p>Monitoring and automation platform for telecom/NOC scenarios with async checks, ICMP/TCP validation, BGP/SNMP direction, SLA tracking, Telegram alerts, Prometheus and Grafana.</p>
             <div class="tags"><span class="tag">Python</span><span class="tag">AsyncIO</span><span class="tag">Prometheus</span><span class="tag">Grafana</span></div>
           </article>
-
           <article class="card project-card">
-            <div class="project-top">
-              <h3><a href="https://github.com/DizzyZ7/worknest-api" target="_blank" rel="noreferrer">WorkNest API</a></h3>
-              <span class="project-icon">🧩</span>
-            </div>
+            <div class="project-top"><h3><a href="https://github.com/DizzyZ7/worknest-api" target="_blank" rel="noreferrer">WorkNest API</a></h3><span class="project-icon">🧩</span></div>
             <p>Production-style backend API for workspace/task scenarios with FastAPI, clean entrypoint, SQLAlchemy models, Alembic migrations, Docker Compose setup and Pytest validation.</p>
             <div class="tags"><span class="tag">FastAPI</span><span class="tag">SQLAlchemy</span><span class="tag">Alembic</span><span class="tag">Docker</span></div>
           </article>
-
           <article class="card project-card">
-            <div class="project-top">
-              <h3><a href="https://github.com/DizzyZ7/dodo-cv-table-detector" target="_blank" rel="noreferrer">Dodo CV Table Detector</a></h3>
-              <span class="project-icon">👁️</span>
-            </div>
+            <div class="project-top"><h3><a href="https://github.com/DizzyZ7/dodo-cv-table-detector" target="_blank" rel="noreferrer">Dodo CV Table Detector</a></h3><span class="project-icon">👁️</span></div>
             <p>Computer Vision tool for table occupancy detection from video using ROI-based analysis, background modeling, activity tracking, annotated video export, CSV timelines and JSON summary.</p>
             <div class="tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">NumPy</span><span class="tag">Pandas</span></div>
           </article>
-
           <article class="card project-card">
-            <div class="project-top">
-              <h3><a href="https://github.com/DizzyZ7/qa-microservices-e2e-playwright-py" target="_blank" rel="noreferrer">QA Microservices E2E Framework</a></h3>
-              <span class="project-icon">🧪</span>
-            </div>
+            <div class="project-top"><h3><a href="https://github.com/DizzyZ7/qa-microservices-e2e-playwright-py" target="_blank" rel="noreferrer">QA Microservices E2E Framework</a></h3><span class="project-icon">🧪</span></div>
             <p>Testing framework for API → UI → DB microservice flows with Playwright, Pytest, Page Object Model, PostgreSQL checks, cleanup isolation, Allure Reports and GitHub Actions CI.</p>
             <div class="tags"><span class="tag">Playwright</span><span class="tag">Pytest</span><span class="tag">PostgreSQL</span><span class="tag">Allure</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="more-projects">
+        <div class="section-head">
+          <h2>More engineering projects</h2>
+          <p>Additional repositories that show breadth across bots, automation, utilities, games, frontend experiments and modding.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <h3>Telegram & bot automation</h3>
+            <div class="compact-list">
+              <a class="compact-project" href="https://github.com/DizzyZ7/telegram_chess_app" target="_blank" rel="noreferrer"><strong>Telegram Chess App</strong><span>Multiplayer Telegram Mini App with Go backend direction.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/auction__telegram_bot" target="_blank" rel="noreferrer"><strong>Auction Telegram Bot</strong><span>Auction flows, bids and Telegram automation scenarios.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/telegram-antispam-bot" target="_blank" rel="noreferrer"><strong>Telegram Antispam Bot</strong><span>Moderation, filtering and community protection automation.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/telegram-raffle-bot" target="_blank" rel="noreferrer"><strong>Telegram Raffle Bot</strong><span>Giveaway mechanics, participant flow and automation logic.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/telegram-hangman-bot" target="_blank" rel="noreferrer"><strong>Telegram Hangman Bot</strong><span>Game bot with command-based interaction and session flow.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/telegram-snake-game" target="_blank" rel="noreferrer"><strong>Telegram Snake Game</strong><span>Telegram game/WebApp experiment with leaderboard direction.</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Automation & utilities</h3>
+            <div class="compact-list">
+              <a class="compact-project" href="https://github.com/DizzyZ7/stock_tracker_telegram" target="_blank" rel="noreferrer"><strong>Stock Tracker Telegram</strong><span>Telegram-based market tracking and notification utility.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/web-scraping-price-monitor" target="_blank" rel="noreferrer"><strong>Web Scraping Price Monitor</strong><span>Price monitoring automation with scraping/checking logic.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/weekly_kpi_reporter" target="_blank" rel="noreferrer"><strong>Weekly KPI Reporter</strong><span>Automated weekly reporting and metrics preparation flow.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/go_url_shortener" target="_blank" rel="noreferrer"><strong>Go URL Shortener</strong><span>Backend utility for short links and redirect logic.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/formulax-calculator" target="_blank" rel="noreferrer"><strong>FormulaX Calculator</strong><span>Calculator/product utility with clean frontend interaction.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/password_generator_js" target="_blank" rel="noreferrer"><strong>Password Generator JS</strong><span>Small security utility for generating stronger passwords.</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Frontend, games & experiments</h3>
+            <div class="compact-list">
+              <a class="compact-project" href="https://github.com/DizzyZ7/flip-it" target="_blank" rel="noreferrer"><strong>Flip It</strong><span>Memory card matching game built with vanilla web stack.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/Kalah" target="_blank" rel="noreferrer"><strong>Kalah</strong><span>CLI implementation of the classic Kalah/Mancala game with AI modes.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/office-game" target="_blank" rel="noreferrer"><strong>Office Game</strong><span>Small interactive game experiment with simple UI logic.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/city-of-riddles-bot" target="_blank" rel="noreferrer"><strong>City of Riddles Bot</strong><span>Quest/riddle bot experiment for interactive Telegram scenarios.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/digital-zen-garden" target="_blank" rel="noreferrer"><strong>Digital Zen Garden</strong><span>Frontend experiment focused on mood, interaction and visual polish.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/private-stream-dashboard" target="_blank" rel="noreferrer"><strong>Private Stream Dashboard</strong><span>Dashboard-style UI experiment for private stream/control scenarios.</span></a>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px">
+          <article class="card">
+            <h3>Voice, monitoring & data</h3>
+            <div class="compact-list">
+              <a class="compact-project" href="https://github.com/DizzyZ7/voice_project_rhvoice" target="_blank" rel="noreferrer"><strong>Voice Project RHVoice</strong><span>Voice/speech tooling experiment built around RHVoice direction.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/LiveStats" target="_blank" rel="noreferrer"><strong>LiveStats</strong><span>Live metrics/statistics-oriented project and dashboard direction.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/PlanetOS" target="_blank" rel="noreferrer"><strong>PlanetOS</strong><span>Experimental system/product concept with OS-like naming and structure.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/sorting-comparison-app" target="_blank" rel="noreferrer"><strong>Sorting Comparison App</strong><span>Algorithm visualization/comparison utility for sorting methods.</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Minecraft Fabric mods</h3>
+            <div class="compact-list">
+              <a class="compact-project" href="https://github.com/DizzyZ7/entity-inspector-fabric" target="_blank" rel="noreferrer"><strong>Entity Inspector Fabric</strong><span>Fabric mod for entity inspection and debugging-style gameplay tooling.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/lightning-strike-fabric" target="_blank" rel="noreferrer"><strong>Lightning Strike Fabric</strong><span>Action-oriented mod that triggers lightning strikes on entity attacks.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/lunar-boots-fabric" target="_blank" rel="noreferrer"><strong>Lunar Boots Fabric</strong><span>Mixin-based mod direction for low-gravity movement mechanics.</span></a>
+              <a class="compact-project" href="https://github.com/DizzyZ7/tool-swapper-fabric" target="_blank" rel="noreferrer"><strong>Tool Swapper Fabric</strong><span>UX-focused utility mod that swaps to the best tool for block mining.</span></a>
+            </div>
           </article>
         </div>
       </section>
@@ -696,29 +674,7 @@
           <p>Tools I use to build, automate, ship and validate systems.</p>
         </div>
         <div class="stack-cloud">
-          <span class="stack-chip">Python</span>
-          <span class="stack-chip">Go</span>
-          <span class="stack-chip">TypeScript</span>
-          <span class="stack-chip">FastAPI</span>
-          <span class="stack-chip">Django</span>
-          <span class="stack-chip">Flask</span>
-          <span class="stack-chip">Next.js</span>
-          <span class="stack-chip">React</span>
-          <span class="stack-chip">PostgreSQL</span>
-          <span class="stack-chip">Redis</span>
-          <span class="stack-chip">MongoDB</span>
-          <span class="stack-chip">Qdrant</span>
-          <span class="stack-chip">Docker</span>
-          <span class="stack-chip">Nginx</span>
-          <span class="stack-chip">Linux</span>
-          <span class="stack-chip">GitHub Actions</span>
-          <span class="stack-chip">OpenAPI</span>
-          <span class="stack-chip">Playwright</span>
-          <span class="stack-chip">Pytest</span>
-          <span class="stack-chip">OpenCV</span>
-          <span class="stack-chip">Telegram Bot API</span>
-          <span class="stack-chip">Prometheus</span>
-          <span class="stack-chip">Grafana</span>
+          <span class="stack-chip">Python</span><span class="stack-chip">Go</span><span class="stack-chip">TypeScript</span><span class="stack-chip">JavaScript</span><span class="stack-chip">FastAPI</span><span class="stack-chip">Django</span><span class="stack-chip">Flask</span><span class="stack-chip">Next.js</span><span class="stack-chip">React</span><span class="stack-chip">PostgreSQL</span><span class="stack-chip">Redis</span><span class="stack-chip">MongoDB</span><span class="stack-chip">Qdrant</span><span class="stack-chip">Docker</span><span class="stack-chip">Nginx</span><span class="stack-chip">Linux</span><span class="stack-chip">GitHub Actions</span><span class="stack-chip">OpenAPI</span><span class="stack-chip">Playwright</span><span class="stack-chip">Pytest</span><span class="stack-chip">OpenCV</span><span class="stack-chip">Telegram Bot API</span><span class="stack-chip">Prometheus</span><span class="stack-chip">Grafana</span><span class="stack-chip">Minecraft Fabric</span>
         </div>
       </section>
 
@@ -728,22 +684,10 @@
           <p>My practical focus is shipping useful systems, not just isolated code snippets.</p>
         </div>
         <div class="timeline">
-          <div class="timeline-item">
-            <strong>Backend</strong>
-            <p>APIs, data models, event ingestion, queues, deduplication, admin endpoints, health checks, OpenAPI, Docker and CI/CD.</p>
-          </div>
-          <div class="timeline-item">
-            <strong>Automation</strong>
-            <p>Telegram bots, CRM/helpdesk integrations, Google Sheets workflows, alerts, routing, templates and internal operational tooling.</p>
-          </div>
-          <div class="timeline-item">
-            <strong>AI / RAG</strong>
-            <p>Support automation, vector search, knowledge-base retrieval, async processing and practical AI-assisted workflows.</p>
-          </div>
-          <div class="timeline-item">
-            <strong>Quality</strong>
-            <p>E2E testing, API/UI/DB validation, Playwright, Pytest, Allure Reports and GitHub Actions checks.</p>
-          </div>
+          <div class="timeline-item"><strong>Backend</strong><p>APIs, data models, event ingestion, queues, deduplication, admin endpoints, health checks, OpenAPI, Docker and CI/CD.</p></div>
+          <div class="timeline-item"><strong>Automation</strong><p>Telegram bots, CRM/helpdesk integrations, Google Sheets workflows, alerts, routing, templates and internal operational tooling.</p></div>
+          <div class="timeline-item"><strong>AI / RAG</strong><p>Support automation, vector search, knowledge-base retrieval, async processing and practical AI-assisted workflows.</p></div>
+          <div class="timeline-item"><strong>Quality</strong><p>E2E testing, API/UI/DB validation, Playwright, Pytest, Allure Reports and GitHub Actions checks.</p></div>
         </div>
       </section>
 
@@ -761,7 +705,7 @@
     </main>
 
     <footer>
-      Built by Dimash “DizZy” Janibekov · Fullstack / Backend / Automation Developer · Big fan of cats, dogs and horses
+      Built by Dimash “DizZy” Janibekov · Fullstack / Backend / Automation Developer
     </footer>
   </div>
 </body>
